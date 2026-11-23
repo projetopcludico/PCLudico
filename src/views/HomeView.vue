@@ -110,9 +110,7 @@ const gameConfig = computed(() => [
         color: 'orange',
         selected: computed(() => gameType.value === 'forms'),
         disabled: computed(
-          () => 
-          gameMode.value === 'campaign' &&
-          !campaignProgress.canAccessGameType('forms')
+          () => gameMode.value === 'campaign' && !campaignProgress.canAccessGameType('forms'),
         ),
         click: () => (gameType.value = 'forms'),
       },
@@ -122,9 +120,7 @@ const gameConfig = computed(() => [
         color: 'orange',
         selected: computed(() => gameType.value === 'numbers'),
         disabled: computed(
-          () => 
-          gameMode.value === 'campaign' &&
-          !campaignProgress.canAccessGameType('numbers')
+          () => gameMode.value === 'campaign' && !campaignProgress.canAccessGameType('numbers'),
         ),
         click: () => (gameType.value = 'numbers'),
       },
@@ -134,9 +130,7 @@ const gameConfig = computed(() => [
         color: 'orange',
         selected: computed(() => gameType.value === 'sounds'),
         disabled: computed(
-          () => 
-          gameMode.value === 'campaign' &&
-          !campaignProgress.canAccessGameType('sounds')
+          () => gameMode.value === 'campaign' && !campaignProgress.canAccessGameType('sounds'),
         ),
         click: () => (gameType.value = 'sounds'),
       },
@@ -177,34 +171,40 @@ async function goToGame() {
 </script>
 <template>
   <section ref="pageRef" class="h-full w-full">
-    <div class="flex flex-col items-center gap-20 bg-linear-to-b px-5 py-2 md:px-20 md:py-10">
-      <div class="w-screen relative flex justify-center">
+    <div
+      class="mx-auto flex max-w-[92rem] flex-col items-center gap-8 px-3 py-3 sm:gap-14 sm:px-6 sm:py-8 xl:px-12"
+    >
+      <div class="relative flex w-full justify-center">
         <SymbolsBackground :templates="templates" />
         <video
           controls
           src="/videos/tutorial.mp4"
-          class="relative z-20 flex flex-col justify-center w-2/3 h-full items-center bg-white rounded-4xl dark:bg-slate-900 dark:text-white"
+          class="relative z-10 aspect-video w-full max-w-4xl rounded-2xl bg-slate-900 object-contain sm:rounded-4xl"
         >
           <span class="mdi mdi-play text-6xl"></span>
         </video>
       </div>
-      <div class="w-full flex gap-20 dark:bg-slate-900 py-6">
-        <div class="flex flex-col gap-5 w-2/5">
-          <h2 class="font-sour-gummy font-bold uppercase text-5xl mb-5 text-gray-500 dark:text-white">
+      <div class="grid w-full items-start gap-6 lg:grid-cols-5 xl:gap-10">
+        <div class="flex min-w-0 flex-col gap-3 lg:col-span-2">
+          <h1
+            class="font-sour-gummy text-3xl font-bold uppercase text-gray-500 sm:text-4xl dark:text-white"
+          >
             configure sua aventura!
-          </h2>
+          </h1>
           <InstructionCard step="1" color="purple">
             <template #text>
               <p class="text-gray-500 dark:text-white font-semibold">
-                Escolha o <span class="text-purple">modo</span> que você quer jogar:
-                <span class="text-purple">fase ou campanha.</span>
+                Escolha o <span class="text-purple-800 dark:text-purple">modo</span> que você quer
+                jogar:
+                <span class="text-purple-800 dark:text-purple">fase ou campanha.</span>
               </p>
             </template>
           </InstructionCard>
           <InstructionCard step="2" color="red">
             <template #text>
               <p class="text-gray-500 dark:text-white font-semibold">
-                Selecione o nível do jogo: <span class="text-red">fácil, médio ou difícil.</span>
+                Selecione o nível do jogo:
+                <span class="text-red-800 dark:text-red">fácil, médio ou difícil.</span>
               </p>
             </template>
           </InstructionCard>
@@ -212,15 +212,17 @@ async function goToGame() {
             <template #text>
               <p class="text-gray-500 dark:text-white font-semibold">
                 Por último, escolha o tipo de jogo:
-                <span class="text-dark-orange">formas, números ou sons.</span>
+                <span class="text-amber-900 dark:text-orange">formas, números ou sons.</span>
               </p>
             </template>
           </InstructionCard>
         </div>
-        <div class="flex flex-col gap-5 items-center w-3/5 border-2 border-blue rounded-2xl py-8">
-          <ul class="w-full flex justify-center divide-x-2 divide-gray-200">
+        <div
+          class="flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-blue p-3 sm:p-5 lg:col-span-3"
+        >
+          <ul class="grid gap-3 sm:grid-cols-3 sm:gap-4">
             <li
-              class="w-full flex flex-col gap-4 md:h-full px-8"
+              class="grid min-w-0 auto-cols-fr auto-rows-fr grid-flow-col gap-1.5 border-b border-slate-200 pb-3 last:border-b-0 last:pb-0 sm:grid-flow-row sm:content-start sm:gap-3 sm:border-b-0 sm:pb-0 dark:border-slate-700"
               v-for="(config, index) in gameConfig"
               :key="index"
             >
@@ -236,19 +238,21 @@ async function goToGame() {
               />
             </li>
           </ul>
-          <div class="w-full px-8">
+          <div>
             <AppButton text="Iniciar Jogo" mode="blue" @click="goToGame" />
           </div>
         </div>
       </div>
     </div>
     <div
-      class="relative z-10 flex flex-col items-center gap-10 pt-30 border-t-2 border-gray-200 mx-20 mt-20"
+      class="relative mx-auto mt-8 flex max-w-[86rem] flex-col items-center gap-6 border-t-2 border-gray-200 px-3 py-8 sm:px-6 sm:py-12 dark:border-slate-700"
     >
-      <h1 class="font-sour-gummy uppercase font-bold text-5xl text-gray-500 dark:text-white">
+      <h2
+        class="text-center font-sour-gummy text-3xl font-bold uppercase text-gray-500 sm:text-4xl dark:text-white"
+      >
         descubra novas histórias
-      </h1>
-      <div class="flex flex-col gap-10 px-5 py-20 md:py-40 lg:flex-row">
+      </h2>
+      <div class="grid w-full max-w-xl gap-4 md:max-w-none md:grid-cols-3 lg:gap-6">
         <AdventureCard
           v-for="(card, index) in cards"
           :key="index"
@@ -259,32 +263,30 @@ async function goToGame() {
       </div>
     </div>
     <div
-      class="relative z-10 flex flex-col items-center gap-10 pt-30 border-t-2 border-gray-200 mx-20 mt-20"
+      class="relative isolate mx-auto flex max-w-[86rem] flex-col items-center gap-4 overflow-x-clip border-t-2 border-gray-200 px-3 py-8 sm:px-6 sm:py-12 dark:border-slate-700"
     >
       <SymbolsBackground :templates="templates" :with-numbers="false" />
       <div class="relative z-10 flex flex-col items-center gap-4">
-        <h1 class="font-sour-gummy uppercase font-bold text-5xl text-center">
+        <h2 class="text-center font-sour-gummy text-3xl font-bold uppercase sm:text-4xl">
           monte o quebra-cabeça
-        </h1>
+        </h2>
         <p class="font-semibold text-center max-w-2xl">
           Complete os três níveis de cada aventura para revelar as nove peças do seu quebra-cabeça.
           Quando uma linha se completa, as peças se unem — complete tudo e o quebra-cabeça se forma.
         </p>
       </div>
-      <div
-        class="relative z-10 w-full flex flex-col items-center gap-6 px-5 pb-20 overflow-visible"
-      >
-        <div class="w-full flex justify-center overflow-visible py-4">
+      <div class="relative z-10 flex w-full flex-col items-center gap-4 text-center">
+        <div class="flex w-full justify-center py-4">
           <div
             v-if="achievementStore.totalUnlockeds <= 0"
             class="w-full flex flex-col gap-4 items-center"
           >
-            <img class="w-150" src="/imgs/feedbacks/forms-feedback.svg" alt="" />
+            <img class="w-full max-w-lg" src="/imgs/feedbacks/forms-feedback.svg" alt="" />
             <p class="font-sour-gummy font-semibold text-2xl">
               Jogue para achar as peças do quebra-cabeça
             </p>
           </div>
-          <PuzzleBoard v-else/>
+          <PuzzleBoard v-else />
         </div>
         <p class="text-sm font-semibold">
           {{ achievementStore.totalUnlockeds }}/9 peças desbloqueadas

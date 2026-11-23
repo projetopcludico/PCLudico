@@ -5,12 +5,12 @@ import gsap from 'gsap'
 const props = defineProps({
   templates: {
     type: Array,
-    required: true
+    required: true,
   },
   withNumbers: {
     type: Boolean,
-    default: true
-  }
+    default: true,
+  },
 })
 
 const symbols = ref([])
@@ -18,14 +18,7 @@ const elRefs = ref([])
 
 let ctx
 
-const colors = [
-  '#D599FF',
-  '#A0DCFF',
-  '#FBF37D',
-  '#FF9E97',
-  '#BFFF95',
-  '#FFD393',
-]
+const colors = ['#D599FF', '#A0DCFF', '#FBF37D', '#FF9E97', '#BFFF95', '#FFD393']
 
 function randomPosition(used) {
   while (true) {
@@ -49,10 +42,10 @@ function randomPosition(used) {
   }
 }
 
-function createSymbols() {
+function createSymbols(count) {
   const used = []
 
-  symbols.value = Array.from({ length: 50 }, () => {
+  symbols.value = Array.from({ length: count }, () => {
     const template = props.templates[Math.floor(Math.random() * props.templates.length)]
     const position = randomPosition(used)
 
@@ -93,9 +86,12 @@ function float(el) {
 }
 
 onMounted(async () => {
-  createSymbols()
+  const compact = window.matchMedia('(max-width: 39.999rem)').matches
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  createSymbols(compact ? 18 : 50)
 
   await nextTick()
+  if (reducedMotion.matches) return
 
   ctx = gsap.context(() => {
     elRefs.value.forEach((el) => {
@@ -117,7 +113,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+  <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
     <div
       v-for="(symbol, index) in symbols"
       :key="index"
@@ -130,13 +126,13 @@ onUnmounted(() => {
     >
       <span
         v-if="symbol.type === 'icon'"
-        :class="[symbol.value, 'text-4xl']"
+        :class="[symbol.value, 'text-2xl sm:text-4xl']"
         :style="{ color: symbol.color }"
       />
 
       <div
         v-else-if="symbol.type === 'svg'"
-        class="w-10 h-10"
+        class="size-7 sm:size-10"
         :style="{
           backgroundColor: symbol.color,
           mask: `url(${symbol.value}) center/contain no-repeat`,
@@ -144,11 +140,7 @@ onUnmounted(() => {
         }"
       />
 
-      <span
-        v-else
-        class="text-3xl font-bold"
-        :style="{ color: symbol.color }"
-      >
+      <span v-else class="text-xl font-bold sm:text-3xl" :style="{ color: symbol.color }">
         {{ symbol.value }}
       </span>
     </div>

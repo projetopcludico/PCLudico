@@ -15,7 +15,6 @@ const { fadeIn, fadeOut } = useTransitionOverlay()
 
 const pageRef = ref(null)
 const titleRef = ref(null)
-const subtitleRef = ref(null)
 const textRef = ref(null)
 const buttonRef = ref(null)
 
@@ -33,15 +32,19 @@ let ctx
 
 onMounted(() => {
   fadeOut(0.4)
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
   ctx = gsap.context(() => {
     const timeline = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.15 })
 
-    timeline.from(titleRef.value, { opacity: 0, y: 50, duration: 0.9 })
-      .from(subtitleRef.value, { opacity: 0, y: 30, duration: 0.7 }, '-=0.5')
-      .from(textRef.value?.children || [], { opacity: 0, y: 25, duration: 0.6, stagger: 0.18 }, '-=0.3')
+    timeline
+      .from(titleRef.value, { opacity: 0, y: 50, duration: 0.9 })
+      .from(
+        textRef.value?.children || [],
+        { opacity: 0, y: 25, duration: 0.6, stagger: 0.18 },
+        '-=0.3',
+      )
       .from(buttonRef.value, { opacity: 0, scale: 0.9, duration: 0.5 }, '-=0.2')
-
   }, pageRef.value)
 })
 
@@ -59,7 +62,7 @@ function goToGame() {
 <template>
   <section
     ref="pageRef"
-    class="relative min-h-screen flex flex-col items-center justify-center px-6 py-20 cursor-pointer select-none"
+    class="relative isolate flex min-h-dvh cursor-pointer flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-14"
     @click="goToGame"
   >
     <CloudBackground />
@@ -67,12 +70,12 @@ function goToGame() {
     <div class="relative z-10 max-w-2xl w-full">
       <h1
         ref="titleRef"
-        class="text-5xl text-center md:text-6xl font-bold tracking-tight text-slate-800  mb-4 leading-[1.1] dark:text-white"
+        class="mb-4 text-center text-[clamp(1.75rem,6vw,3.75rem)] leading-tight font-bold tracking-tight text-slate-800 dark:text-white"
       >
         {{ story?.title }}
       </h1>
 
-      <div ref="textRef" class="space-y-5">
+      <div ref="textRef" class="space-y-3 sm:space-y-5">
         <p
           v-for="(paragraph, i) in story?.paragraphs"
           :key="i"
@@ -82,13 +85,14 @@ function goToGame() {
         </p>
       </div>
 
-      <div ref="buttonRef" class="mt-12 flex justify-center">
+      <div ref="buttonRef" class="mt-6 flex justify-center sm:mt-10">
         <button
-          class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white/70 backdrop-blur-sm text-slate-700 font-medium shadow-lg shadow-sky-200/50 cursor-pointer hover:bg-white/90 transition-colors duration-300"
+          type="button"
+          class="inline-flex min-h-[44px] max-w-full cursor-pointer items-center gap-2 rounded-2xl bg-white/85 px-4 py-3 text-center font-medium text-slate-700 shadow-lg shadow-sky-200/50 transition-colors hover:bg-white sm:rounded-full sm:px-8 dark:shadow-none"
         >
-          Clique em qualquer lugar para começar
-        <span class="mdi mdi-arrow-down"></span>
-      </button>
+          Começar jogo
+          <span class="mdi mdi-arrow-down" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </section>

@@ -15,27 +15,21 @@ const clouds = ref([
 ])
 
 function animateCloud(el, speed) {
-  const baseDuration = 20 / speed
-
-  const startY = window.innerHeight + (100 + Math.random() * 400)
-  gsap.set(el, { y: startY })
-
-  function move() {
-    gsap.to(el, {
-      y: -(el.offsetHeight + 200),
-      duration: baseDuration + Math.random() * 6,
+  gsap.fromTo(
+    el,
+    { y: () => containerRef.value.clientHeight + 100 + Math.random() * 400 },
+    {
+      y: () => -(el.offsetHeight + 200),
+      duration: 20 / speed + Math.random() * 6,
       ease: 'none',
-      onComplete: () => {
-        gsap.set(el, { y: window.innerHeight + (100 + Math.random() * 400) })
-        move()
-      },
-    })
-  }
-
-  move()
+      repeat: -1,
+      repeatRefresh: true,
+    },
+  )
 }
 
 onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   ctx = gsap.context(() => {
     const els = containerRef.value.querySelectorAll('.cloud-particle')
     els.forEach((el, i) => {
@@ -50,7 +44,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="absolute inset-0 overflow-hidden bg-[#E3F5FF] dark:bg-slate-900">
+  <div
+    ref="containerRef"
+    class="pointer-events-none absolute inset-0 overflow-hidden bg-[#E3F5FF] dark:bg-slate-900"
+    aria-hidden="true"
+  >
     <div
       v-for="(cloud, i) in clouds"
       :key="i"

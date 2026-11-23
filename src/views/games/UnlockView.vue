@@ -55,7 +55,11 @@ onMounted(() => {
       )
       .from(subtitleRef.value, { opacity: 0, y: 20, duration: 0.6 }, '-=0.5')
       .from(statusRef.value, { opacity: 0, y: 10, duration: 0.5 }, '-=0.35')
-      .from(actionsRef.value?.children || [], { opacity: 0, y: 20, duration: 0.5, stagger: 0.1 }, '-=0.3')
+      .from(
+        actionsRef.value?.children || [],
+        { opacity: 0, y: 20, duration: 0.5, stagger: 0.1 },
+        '-=0.3',
+      )
   }, pageRef.value)
 })
 
@@ -134,36 +138,45 @@ const templateList = computed(() => templates[mode.value] || templates.forms)
 <template>
   <section
     ref="pageRef"
-    class="relative min-h-screen w-full flex flex-col items-center justify-center gap-5 px-6 py-20"
+    class="relative isolate flex min-h-dvh w-full flex-col items-center justify-center gap-4 px-3 py-8 text-center sm:gap-5 sm:px-6 sm:py-12 dark:bg-slate-900"
     :style="{ color: fontColor }"
   >
     <SymbolsBackground :templates="templateList" :with-numbers="false" />
-    <div :class="['absolute inset-0 -z-10', backgrounds[mode]]"></div>
+    <div
+      :class="['pointer-events-none absolute inset-0 -z-10 dark:opacity-25', backgrounds[mode]]"
+      aria-hidden="true"
+    ></div>
 
-    <h1 ref="titleRef" class="text-5xl font-sour-gummy font-bold z-10 text-center">
+    <h1
+      ref="titleRef"
+      class="z-10 font-sour-gummy text-[clamp(1.75rem,6vw,3rem)] leading-tight font-bold dark:text-white"
+    >
       Você desbloqueou!
     </h1>
 
-    <div
-      ref="pieceRef"
-      class="z-10 flex items-center justify-center w-56 md:w-72"
-    >
-      <img :src="image" class="w-full object-contain" alt="Peça do quebra-cabeça desbloqueada" />
+    <div ref="pieceRef" class="z-10 flex w-full max-w-56 items-center justify-center md:max-w-72">
+      <img
+        :src="image"
+        class="max-h-[42dvh] w-full object-contain"
+        alt="Peça do quebra-cabeça desbloqueada"
+      />
     </div>
 
-    <p ref="subtitleRef" class="font-bold italic text-2xl z-10 text-center">{{ storyTitle }}</p>
-    <p ref="statusRef" class="font-bold italic z-10">
+    <p ref="subtitleRef" class="z-10 text-lg font-bold italic sm:text-2xl dark:text-white">
+      {{ storyTitle }}
+    </p>
+    <p ref="statusRef" class="z-10 max-w-md font-bold italic dark:text-white">
       Dificuldade {{ difficultyLabel(difficulty) }} - {{ modeLabel(mode) }} - Concluído ·
       Quebra-cabeça {{ achievementStore.totalUnlockeds }}/9
     </p>
 
-    <div ref="actionsRef" class="w-full flex flex-col gap-2 items-center z-10">
+    <div ref="actionsRef" class="z-10 flex w-full flex-col items-center gap-3 dark:text-white">
       <p>Continue jogando:</p>
-      <ul class="w-full flex justify-center gap-5 flex-wrap">
-        <li class="w-48">
+      <ul class="grid w-full max-w-xs gap-2 sm:max-w-sm sm:grid-cols-2">
+        <li>
           <AppButton text="Voltar" :mode="buttonMode" @click="router.push('/')" />
         </li>
-        <li class="w-48">
+        <li>
           <AppButton text="Continuar" :mode="buttonMode" @click="nextRoute" />
         </li>
       </ul>

@@ -22,22 +22,22 @@ defineProps({
     class="group p-0.5 rounded-4xl bg-linear-to-b from-blue via-red to-orange transition-all duration-200 hover:-translate-y-2"
   >
     <button
-      class="relative flex flex-col justify-between p-8 bg-white dark:bg-slate-900 rounded-4xl w-full h-full cursor-pointer"
+      class="relative flex h-full w-full min-w-0 cursor-pointer flex-col gap-4 rounded-4xl bg-white p-4 sm:p-6 dark:bg-slate-900"
       @click="emit('click')"
     >
-      <div class="flex justify-center">
+      <div class="flex w-full justify-center">
         <img
           v-if="image"
           :src="image"
           alt=""
-          class="group-hover:scale-110 group-hover:-translate-y-2 transition-all duration-200 xl:-mt-40"
+          class="aspect-4/3 w-full max-w-64 object-contain transition-transform duration-200 motion-safe:group-hover:scale-105"
         />
       </div>
 
       <div class="flex flex-col gap-2">
-        <h2 class="text-2xl text-left font-semibold tracking-tight">
+        <h3 class="text-left text-xl font-semibold tracking-tight lg:text-2xl">
           {{ title }}
-        </h2>
+        </h3>
 
         <p
           v-if="description"

@@ -57,7 +57,12 @@ const buttonStyle = computed(() => {
 watch(
   () => props.playing,
   (isPlaying) => {
-    if (!isPlaying || !buttonRef.value) return
+    if (
+      !isPlaying ||
+      !buttonRef.value ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
 
     ctx?.revert()
     ctx = gsap.context(() => {
@@ -84,33 +89,64 @@ onUnmounted(() => ctx?.revert())
 <template>
   <button
     ref="buttonRef"
+    type="button"
     :style="buttonStyle"
     :class="[
-      'min-w-20 h-25 flex flex-col items-center justify-center rounded-xl border-3 px-2 transition-all duration-200 focus:scale-105',
-      props.selected && 'border-white animate-highlight',
-      props.name === 'discover' && 'cursor-pointer',
+      'game-tile flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center rounded-lg border-2 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:rounded-xl',
+      props.selected && 'outline-2 outline-offset-1 outline-white motion-safe:animate-highlight',
+      props.name === 'discover' && 'border-dashed border-white/80',
+      props.playing && 'outline-2 outline-offset-1 outline-white',
     ]"
-    @click="emits('select')"
+    @click="emits('select', $event)"
   >
-    <span v-if="props.icon && props.name === 'discover'" :class="[props.icon, 'text-6xl']"></span>
+    <span
+      v-if="props.icon && props.name === 'discover'"
+      :class="[props.icon, 'tile-icon']"
+      aria-hidden="true"
+    ></span>
     <div
       v-else-if="props.icon && props.svg"
       class="w-3/5 h-3/5"
+      aria-hidden="true"
       :style="{
         backgroundColor: props.color,
         mask: `url(${props.icon}) no-repeat center / contain`,
         WebkitMask: `url(${props.icon}) no-repeat center / contain`,
       }"
     ></div>
-    <span v-else-if="props.icon" :class="[props.icon, 'text-6xl' ]" :style="{ color: props.color, background: props.background }"></span>
+    <span
+      v-else-if="props.icon"
+      :class="[props.icon, 'tile-icon']"
+      :style="{ color: props.color }"
+      aria-hidden="true"
+    ></span>
     <div
       v-else
-      class="text-3xl font-bold"
+      class="tile-number font-bold tabular-nums"
       :style="{
         color: props.color,
+        '--digit-count': String(props.number ?? '').length || 1,
       }"
     >
       {{ props.number }}
     </div>
   </button>
 </template>
+
+<style scoped>
+.game-tile {
+  container-type: inline-size;
+  height: clamp(44px, 11vw, 5.75rem);
+}
+
+.tile-icon {
+  display: inline-block;
+  font-size: min(64cqi, 3.25rem);
+  line-height: 1;
+}
+
+.tile-number {
+  font-size: min(1.65rem, 151cqi / var(--digit-count));
+  line-height: 1.1;
+}
+</style>

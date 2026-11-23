@@ -27,7 +27,7 @@ export function useGameView(mode, { onTryAgain, onBeforeAnswer, onSelect, onMoun
   const difficulty = computed(() => difficultyLabel(route.params.difficulty))
   const phase = computed(() => phaseLabel(route.params.phase))
 
-  const description = computed(() => applicationStore.getDescription())
+  const description = computed(() => applicationStore.getDescription(mode))
 
   function goToFeedBack() {
     const responses = applicationStore.getResponses(mode)

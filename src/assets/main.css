@@ -5,6 +5,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer utilities {
+  .icon-control {
+    @apply inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl px-2 leading-none transition-colors hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -95,7 +99,7 @@ html::-webkit-scrollbar {
 }
 
 .puzzle-board {
-  overflow: visible; 
+  overflow: visible;
   background: rgba(0, 0, 0, 0.02);
 }
 

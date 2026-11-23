@@ -220,9 +220,12 @@ const GAME_FLOW = [
 ]
 
 const GAME_DESCRIPTIONS = Object.freeze({
-  forms: 'Observe atentamente a sequência de símbolos e descubra qual item está faltando. Escolha, entre as alternativas apresentadas, o símbolo que completa corretamente o padrão. Depois que a alternativa estiver selecionada, clique no lugar que você acha que ela pertence. Caso erre, não desista, tente novamente até acertar!',
-  sounds: 'Observe atentamente a sequência de números e descubra qual está faltando. Escolha, entre as alternativas apresentadas, o número que completa corretamente o padrão. Depois que a alternativa estiver selecionada, clique no lugar que você acha que ela pertence. Caso erre, não desista, tente novamente até acertar!',
-  numbers: 'Escute atentamente a sequência de sons e descubra qual está faltando. Escolha, entre as alternativas apresentadas, o som que completa corretamente o padrão. Depois que a alternativa estiver selecionada, clique no lugar que você acha que ela pertence. Caso erre, não desista, tente novamente até acertar!'
+  forms:
+    'Observe atentamente a sequência de símbolos e descubra qual item está faltando. Escolha, entre as alternativas apresentadas, o símbolo que completa corretamente o padrão. Depois que a alternativa estiver selecionada, clique no lugar que você acha que ela pertence. Caso erre, não desista, tente novamente até acertar!',
+  numbers:
+    'Observe atentamente a sequência de números e descubra qual está faltando. Escolha, entre as alternativas apresentadas, o número que completa corretamente o padrão. Depois que a alternativa estiver selecionada, clique no lugar que você acha que ela pertence. Caso erre, não desista, tente novamente até acertar!',
+  sounds:
+    'Escute atentamente a sequência de sons e descubra qual está faltando. Escolha, entre as alternativas apresentadas, o som que completa corretamente o padrão. Depois que a alternativa estiver selecionada, clique no lugar que você acha que ela pertence. Caso erre, não desista, tente novamente até acertar!',
 })
 
 export const useApplicationStore = defineStore('applicationStore', () => {
@@ -236,8 +239,8 @@ export const useApplicationStore = defineStore('applicationStore', () => {
     gameMode: 'campaign',
   })
 
-  function getDescription() {
-    return GAME_DESCRIPTIONS[gameStatus.mode]
+  function getDescription(mode = gameStatus.mode) {
+    return GAME_DESCRIPTIONS[mode]
   }
 
   function setHits(hits = 0) {

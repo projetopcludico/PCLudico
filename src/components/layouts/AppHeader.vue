@@ -1,9 +1,7 @@
 <script setup>
-import { useFontSize } from '@/composables/useFontSize'
-import AppButton from '../buttons/AppButton.vue'
 import { onMounted, ref } from 'vue'
-import LogoText from '../decorators/LogoText.vue'
-const { increment, decrement } = useFontSize()
+import LogoText from '@/components/decorators/LogoText.vue'
+import FontSizeMenu from '@/components/layouts/FontSizeMenu.vue'
 const isDark = ref(false)
 
 function toggleTheme() {
@@ -26,28 +24,24 @@ onMounted(() => {
 </script>
 <template>
   <header
-    class="flex justify-between bg-white text-slate-900 dark:bg-slate-900 dark:text-white py-5 px-10 md:px-20"
+    class="mx-auto flex w-full max-w-[92rem] flex-wrap items-center justify-between gap-2 bg-white px-3 py-3 text-slate-900 sm:px-6 xl:px-12 dark:bg-slate-900 dark:text-white"
   >
     <LogoText text="MOSAICO" />
-    <ul class="flex gap-4 items-center">
-      <li class="gap-2 hidden md:flex">
-        <AppButton text="A+" @click="increment" :mode="isDark ? 'purple' : 'blue'" />
-        <AppButton text="A-" @click="decrement" :mode="isDark ? 'purple' : 'blue'" />
+    <ul class="flex items-center gap-1 text-xl sm:gap-2 sm:text-2xl">
+      <li>
+        <FontSizeMenu icon="mdi mdi-human" />
       </li>
       <li>
         <button
-          class="border-2 rounded-full w-8 h-8 cursor-pointer transition-all duration-200 hover:scale-98 active:scale-97 hover:opacity-80 md:w-10 md:h-10"
-        >
-          <span class="mdi mdi-human text-xl"></span>
-        </button>
-      </li>
-      <li>
-        <button
-          class="py-1 px-2 rounded-lg transition-all duration-200 cursor-pointer hover:bg-slate-900/10 hover:dark:bg-white/10"
+          type="button"
+          class="icon-control"
+          aria-label="Tema escuro"
+          :aria-pressed="isDark"
           @click="toggleTheme"
         >
           <span
-            :class="['text-3xl', isDark ? 'mdi mdi-white-balance-sunny' : 'mdi mdi-weather-night']"
+            :class="isDark ? 'mdi mdi-white-balance-sunny' : 'mdi mdi-weather-night'"
+            aria-hidden="true"
           ></span>
         </button>
       </li>

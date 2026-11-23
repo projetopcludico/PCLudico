@@ -109,28 +109,35 @@ const templates = {
   sounds: [
     { value: 'mdi mdi-music', type: 'icon', color: '#FF9E97' },
     { value: 'mdi mdi-music-note', type: 'icon', color: '#FF9E97' },
-  ]
+  ],
 }
 </script>
 
 <template>
   <div
-    class="relative min-h-screen w-screen flex flex-col items-center justify-center gap-5"
+    class="relative isolate flex min-h-dvh w-full flex-col items-center justify-center gap-4 px-3 py-8 text-center sm:gap-5 sm:px-6 sm:py-12 dark:bg-slate-900"
     :style="{
       color: fontColor,
     }"
   >
     <SymbolsBackground :templates="templates[mode]" :with-numbers="false" />
-    <div :class="['absolute inset-0 -z-10', backgrounds[mode]]"></div>
-    <h1 class="text-5xl font-sour-gummy font-bold z-10">{{ title }}</h1>
-    <img :src="image" class="z-10"/>
-    <p class="font-bold italic text-2xl z-10">{{ subtitle }}</p>
-    <p v-if="hits >= required" class="font-bold italic z-10">
+    <div
+      :class="['pointer-events-none absolute inset-0 -z-10 dark:opacity-25', backgrounds[mode]]"
+      aria-hidden="true"
+    ></div>
+    <h1
+      class="z-10 font-sour-gummy text-[clamp(1.75rem,6vw,3rem)] leading-tight font-bold dark:text-white"
+    >
+      {{ title }}
+    </h1>
+    <img :src="image" class="z-10 max-h-[42dvh] w-full max-w-lg object-contain" alt="" />
+    <p class="z-10 text-lg font-bold italic sm:text-2xl dark:text-white">{{ subtitle }}</p>
+    <p v-if="hits >= required" class="z-10 font-bold italic dark:text-white">
       {{ difficultyLabel(difficulty) }} | Fase {{ phaseLabel(phase) }} - Concluído
     </p>
-    <div class="w-full flex flex-col gap-2 items-center z-10">
+    <div class="z-10 flex w-full flex-col items-center gap-3 dark:text-white">
       <p>Continue jogando:</p>
-      <ul class="w-full flex justify-center gap-5">
+      <ul class="grid w-full max-w-xs gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center">
         <li>
           <AppButton
             text="Voltar"

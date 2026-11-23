@@ -6,7 +6,7 @@
 > validado contra a documentação oficial das tecnologias (Vue 3, Vue Router 5, Tailwind CSS v4,
 > GSAP 3, pinia-plugin-persistedstate v4).
 >
-> **Última verificação:** 2026-11-16, na branch `dev` (commit `9205aa8`).
+> **Última verificação:** 2026-11-23, na branch `dev` (responsividade e apresentação).
 >
 > **Leia primeiro:** §14 — *Diretrizes obrigatórias para agentes de IA* (vinculativas).
 
@@ -102,7 +102,8 @@ PCLudico/
     ├── composables/             # 5 composables (ver §7)
     ├── utils/                   # sort, shuffle, operation, verifyResponse + labels
     └── components/
-        ├── layouts/             # AppHeader, AppFooter, GameHeader
+        ├── layouts/             # AppHeader, AppFooter, GameHeader, FontSizeMenu
+        ├── game/                # GameBoard compartilhado pelas três modalidades
         ├── buttons/             # AppButton, GameButton, SelectButton
         ├── cards/               # GameDescription, AdventureCard, InstructionCard, PuzzleBoard
         └── decorators/          # SymbolsBackground, CloudBackground, LogoText
@@ -153,9 +154,13 @@ centralizadas na store de aplicação.
 - `buttons/GameButton.vue` — botão central do jogo (símbolo SVG com `mask`, ícone MDI, número ou "?"); estados `selected`, `playing` (animação GSAP de pulo), `name === 'discover'` (estilo especial).
 - `buttons/AppButton.vue` / `SelectButton.vue` — botões de ação e de seleção com `mode`/`color` (validadores de prop).
 - `cards/PuzzleBoard.vue` — SVG 400×600 com 9 `<path>`s (peças), cada um condicionado a `isUnlocked(modalidade, dificuldade)`; imagem preenchida via `<pattern>` com `/imgs/achievements/general.svg`.
-- `decorators/SymbolsBackground.vue` — 50 símbolos flutuantes com timelines GSAP infinitas (ver §12, O-05).
-- `layouts/GameHeader.vue` — botão home, cronômetro, mudo e engrenagem (emite `openAccessibility` — **sem listener**, ver §11, P-11).
-- `layouts/AppHeader.vue` — logo, A+/A−, botão "humano" (sem handler) e alternância de tema claro/escuro (`localStorage` `theme`).
+- `game/GameBoard.vue` — tabuleiro responsivo com sequência, alternativas, acertos e instruções.
+  As views continuam fornecendo sequência, ações e configurações de cada modalidade.
+- `decorators/SymbolsBackground.vue` — 18 símbolos em telas compactas e 50 nas demais na montagem.
+  Os símbolos ficam estáticos com movimento reduzido (ver §12, O-05).
+- `layouts/GameHeader.vue` — início, cronômetro, mudo e menu de tamanho do texto.
+- `layouts/AppHeader.vue` — logo, menu de tamanho do texto e alternância de tema claro/escuro (`localStorage` `theme`).
+- `layouts/FontSizeMenu.vue` — menu nativo com A−/A+ para os dois cabeçalhos.
 
 ---
 
@@ -241,6 +246,7 @@ Tempos-limite por fase (`timeLimit`, em segundos, chaves `one/two/three`):
 
 Constantes de validação: `VALID_DIFFICULTIES = ['easy','medium','hard']`,
 `VALID_PHASES = ['one','two','three']`.
+Novas navegações exibem o topo da tela. Voltar e avançar no histórico restauram a rolagem salva.
 
 ⚠ **Não há rota catch-all (404)** e `:gameType` da introdução não é validado (§11, P-09).
 ⚠ Barras finais inconsistentes entre rotas (§11, P-14).
@@ -361,7 +367,7 @@ npm run format    # prettier --write --experimental-cli src/
 | # | Prioridade | Problema | Arquivos |
 | - | ---------- | -------- | -------- |
 | **P-01** | 🔴 Crítica | **A rodada só termina quando o cronômetro zera.** `goToFeedBack` é passado exclusivamente como callback de expiração do timer; ao completar a 5ª sequência nada navega — o aluno fica ocioso até o tempo acabar. `isGoalReached()` e `getProgress()` existem e **nunca são chamados** (fluxo não finalizado) | `src/composables/useGameView.js` (32-61, 79-88); `src/stores/application.js` (279-285) |
-| **P-02** | 🔴 Crítica | **Instruções trocadas entre modalidades:** `GAME_DESCRIPTIONS.sounds` descreve "sequência de números" e `GAME_DESCRIPTIONS.numbers` manda "escutar sons" — o card "Como jogar" exibe instrução errada em 2 das 3 modalidades | `src/stores/application.js` (222-226), consumido por `src/components/cards/GameDescription.vue` |
+| **P-02** | Resolvido | **Instruções trocadas entre modalidades:** cada partida lê `GAME_DESCRIPTIONS` pelo próprio modo. | `src/stores/application.js`, `src/composables/useGameView.js` |
 | **P-03** | 🟠 Alta | **Crash de áudio + "Repetir sons" desabilita para sempre:** se o aluno clica numa alternativa durante a repetição, `playAudio` zera `currentSequence`, mas o `onended` órfão dispara `playNext()` sobre `null` → `TypeError`; `sequenceIsPlaying` fica `true` | `src/stores/sounds.js` (62-91), interação com `src/views/games/SoundView.vue` (37-40) |
 | **P-04** | 🟠 Alta | **Vídeo de 14,6 MB carregado na Home** sem `preload`/`poster` — download pesado ao abrir a página | `src/views/HomeView.vue` (183-189); `public/videos/tutorial.mp4` |
 | **P-05** | 🟠 Alta | **Rota `/game/unlock/:mode/:difficulty/` desprotegida:** acesso direto pela URL desbloqueia peça e marca fase concluída sem jogar | `src/views/games/UnlockView.vue` (38-42); `src/router/index.js` (64-68) |
@@ -369,8 +375,8 @@ npm run format    # prettier --write --experimental-cli src/
 | **P-07** | 🟡 Média | **`.env` não versionado com chaves obrigatórias em build-time:** sem `.env`, `VITE_CAMPAIGN_STORAGE_KEY` e `VITE_ACHIEVEMENTS_STORAGE_KEY` viram `undefined` → **as duas stores caem na mesma chave `"undefined"`** e se sobrescrevem. Não há `.env.example`. Variáveis `VITE_` são embutidas no bundle (não são segredos; commit `ee45188` sugeriu o contrário) | `.env`, `.gitignore`; `src/stores/campaignProgress.js` (4); `src/stores/achievements.js` (5) |
 | **P-08** | 🟡 Média | **`JSON.parse` sem try/catch em `loadAchievements`** → JSON corrompido derruba o boot do app. `campaignProgress` já trata isso — inconsistência entre stores irmãs | `src/stores/achievements.js` (8-14) vs `src/stores/campaignProgress.js` (21-31) |
 | **P-09** | 🟡 Média | **Sem catch-all (404)** e `:gameType` da introdução não validado: `/introduction/foo` renderiza página vazia e o clique leva a rota inexistente (dead-end silencioso). Padrão oficial: catch-all `/:pathMatch(.*)*` | `src/router/index.js`; `src/views/IntroductionView.vue` (22, 52-56) |
-| **P-10** | 🟡 Média | **Jogos não funcionam em telas estreitas:** grade fixa `grid-cols-4` + sequência em `grid-cols-10` com botões `min-w-20` (~800 px só na linha) → overflow horizontal; Home usa `w-2/5`/`w-3/5` sem breakpoint e `w-screen` (scrollbar horizontal no Windows) | `src/views/games/FormView.vue` (49, 79); `NumberView.vue` (51, 79); `SoundView.vue` (52, 87); `src/views/HomeView.vue` (181, 192, 220) |
-| **P-11** | 🟡 Média | **Acessibilidade:** `<html lang="">` vazio; introdução navegável apenas por clique (sem `role="button"`, teclado ou foco); botões-ícone sem `aria-label`; vídeo sem legendas; botão "humano" do header sem handler e evento `openAccessibility` emitido **sem listener** (affordances mortas) | `index.html` (2); `src/views/IntroductionView.vue` (60-64); `src/components/layouts/GameHeader.vue` (19-43); `src/components/layouts/AppHeader.vue` (38-43) |
+| **P-10** | Resolvido | **Overflow em telas estreitas:** grades, cartões, seleção da Home, quebra-cabeça e ações de resultado se adaptam à largura disponível. | `src/components/game/GameBoard.vue`, `src/views/HomeView.vue`, `src/views/games` |
+| **P-11** | 🟡 Parcial | **Acessibilidade:** o tutorial ainda precisa de legendas. O documento tem idioma definido, a introdução aceita teclado e os controles dos cabeçalhos têm rótulos e menu de texto funcional. | `index.html`, `src/views/HomeView.vue`, `src/views/IntroductionView.vue`, `src/components/layouts` |
 | **P-12** | 🟡 Média | **Números absurdos/negativos no jogo de Números:** operações incluem `*` com operando até 5 em cadeia (valores explodem) e `-` sem teto — sem salvaguardas pedagógicas | `src/utils/operation.js` (1-27); `src/stores/sequence.js` (130-156) |
 | **P-13** | 🟢 Baixa | **Empate de valor correto em posições distintas (Números):** alternativas carregam o `id` da posição de origem; dois "5" de posições diferentes são escolhas distintas — o aluno pode "errar" escolhendo o valor certo visualmente | `src/stores/sequence.js` (158-192) |
 | **P-14** | 🟢 Baixa | **Barras finais inconsistentes nas rotas** (`forms/:difficulty/:phase/` vs `sounds/:difficulty/:phase` vs `feedback/`) | `src/router/index.js` (42-67) |
@@ -381,16 +387,15 @@ npm run format    # prettier --write --experimental-cli src/
 
 ## 12. Oportunidades de melhoria (sugestões — não são defeitos)
 
-> Itens de evolução levantados no diagnóstico. Nenhum deles foi implementado. Valide cada
-> decisão contra o estado atual do código antes de executar.
+> Itens de evolução levantados no diagnóstico. Valide cada decisão contra o estado atual do código.
 
 | # | Prioridade | Oportunidade | Arquivos envolvidos | Impacto esperado |
 | - | ---------- | ------------ | ------------------- | ---------------- |
-| **O-01** | 🟠 Alta | Extrair um componente `GameBoard`/template compartilhado: FormView, NumberView e SoundView são ~85% idênticos (~100 linhas cada); `FeedBackView` e `UnlockView` duplicam literais de `backgrounds`/`templates` (~50 linhas iguais); triplicação de `disabled` computeds na Home | `src/views/games/*.vue`; `FeedBackView.vue` (80-113) vs `UnlockView.vue` (96-129); `HomeView.vue` (64-142) | Reduz ~250 linhas; um único ponto de mudança |
+| **O-01** | 🟠 Parcial | As três modalidades compartilham `GameBoard`. Restam as configurações de fundo duplicadas nos resultados e os cálculos de `disabled` repetidos na Home. | `src/components/game/GameBoard.vue`, `src/views/games/FeedBackView.vue`, `src/views/games/UnlockView.vue`, `src/views/HomeView.vue` | Centraliza mudanças comuns |
 | **O-02** | 🟠 Alta | Adicionar testes (Vitest + @vue/test-utils + @pinia/testing): a lógica central é pura e ideal para testes (`sequence.js`, `operation.js`, `verifyResponse.js`, gating de `campaignProgress`) | `package.json` (novo script `test`) + novos `*.test.js` | Regressões sob controle; habilita refatorações seguras |
 | **O-03** | 🟡 Média | Unificar persistência no plugin Pinia (hoje: 4 mecanismos) e versionar o schema dos dados salvos com migração | `campaignProgress.js` (36-38); `achievements.js` (16-18); `useFontSize.js` (27); `AppHeader.vue` (12) | Consistência; migrações futuras seguras |
 | **O-04** | 🟡 Média | Hostear fontes (ex.: Fontsource) em vez de `@import` do Google Fonts — rede externa render-blocking; escolas com proxy/offline perdem a tipografia | `src/assets/main.css` (1-2) | Confiabilidade offline + LCP |
-| **O-05** | 🟡 Média | Otimizar fundos animados: `SymbolsBackground` cria **50 elementos com timelines infinitas (≈ 200 tweens permanentes)** na Home e telas de feedback; pausar fora de viewport/aba, reduzir densidade | `src/components/decorators/SymbolsBackground.vue` (55-93) | Menos travamento em máquinas escolares antigas |
+| **O-05** | 🟡 Parcial | `SymbolsBackground` reduz a densidade em telas compactas e mantém símbolos estáticos com movimento reduzido. Pausar timelines fora da viewport ou aba segue como oportunidade. | `src/components/decorators/SymbolsBackground.vue` | Menos trabalho de renderização |
 | **O-06** | 🟡 Média | Subir ESLint de `flat/essential` para `flat/recommended` e considerar plugin de a11y (`eslint-plugin-vuejs-accessibility`) | `src/../eslint.config.js` (25) | Captura itens do P-11 em CI |
 | **O-07** | 🟡 Média | Endurecer o módulo de áudio: catch nas promessas de `play()` (autoplay policy) e limpeza do `onended` ao trocar de fonte | `src/stores/sounds.js` (19-26, 81-87) | Elimina exceções no console e o P-03 por construção |
 | **O-08** | 🟢 Baixa | Tipagem mínima com JSDoc (`checkJs`) ou migração para TypeScript — hoje `jsconfig.json` só define o alias | `jsconfig.json` | Segurança em refatorações das configs de jogo |
@@ -486,10 +491,8 @@ npm run format    # prettier --write --experimental-cli src/
    (nunca inline nos views), Prettier/ESLint/oxlint como definição de estilo.
 
 7. **Priorizar componentes reutilizáveis e separação de responsabilidades.**
-   O principal débito estrutural identificado é a duplicação (O-01): FormView, NumberView e
-   SoundView são ~85% idênticos, e FeedBackView/UnlockView duplicam literais. Qualquer trabalho
-   nas telas de jogo deve caminhar na direção de um template compartilhado — nunca replique
-   cópias existentes para "resolver rápido".
+   FormView, NumberView e SoundView compartilham `GameBoard`. Use esse componente para mudanças
+   visuais comuns e mantenha os fluxos de cada modalidade nas views e composables (O-01).
 
 8. **Considerar responsividade, acessibilidade e desempenho em todas as alterações visuais.**
    Referências do diagnóstico: P-10 (telas estreitas/overflow), P-11 (acessibilidade — `lang`,

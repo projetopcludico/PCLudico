@@ -33,31 +33,30 @@ const realizcao = [
     link: 'https://fabricadesoftware.ifc.edu.br/',
   },
 ]
-
 </script>
 <template>
   <footer
-    class="flex flex-col p-5 bg-white text-slate-900 dark:bg-slate-900 dark:text-white md:p-20 md:flex-row md:justify-between"
+    class="mx-auto flex max-w-[92rem] flex-col gap-6 bg-white px-3 py-6 text-slate-900 sm:px-6 md:flex-row md:justify-between xl:px-12 dark:bg-slate-900 dark:text-white"
   >
-    <div class="w-full flex flex-col gap-5 items-center md:items-start md:w-fit">
+    <div class="flex flex-col items-center gap-2 md:items-start">
       <LogoText text="MOSAICO" />
       <nav class="w-full flex justify-center gap-10 md:flex-col md:gap-2">
         <RouterLink
           v-for="(link, index) in links"
           :to="link.value"
           :key="index"
-          class="text-center font-semibold text-lg p-2 rounded-lg transition-all duration-200 hover:bg-slate-900/20 hover:dark:bg-white/20 active:bg-slate-900/20 active:dark:bg-white/20 md:w-fit"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-lg p-2 text-center text-lg font-semibold transition-colors hover:bg-slate-900/20 md:w-fit dark:hover:bg-white/20"
         >
           {{ link.title }}
         </RouterLink>
       </nav>
     </div>
-    <div class="flex flex-col gap-5">
+    <div class="flex min-w-0 flex-col items-center gap-3 md:items-start">
       <h2 class="font-semibold">Realização:</h2>
-      <ul class="flex gap-10 items-center">
-        <li v-for="(link, index) in realizcao" :key="index">
-          <a :href="link.link">
-            <img :class="link.class" :src="link.src" :alt="link.alt">
+      <ul class="flex flex-wrap items-center justify-center gap-4 md:justify-start">
+        <li v-for="(link, index) in realizcao" :key="index" :class="link.class" class="max-w-full">
+          <a :href="link.link" class="flex min-h-[44px] items-center">
+            <img class="max-h-16 w-full object-contain" :src="link.src" :alt="link.alt" />
           </a>
         </li>
       </ul>
