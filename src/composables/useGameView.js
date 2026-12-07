@@ -22,7 +22,7 @@ export function useGameView(mode, { onTryAgain, onBeforeAnswer, onSelect, onMoun
   const pageRef = ref(null)
   const { enter } = usePageTransition(pageRef)
   const sequenceRefs = ref([])
-  const { playCorrectFeedback, playWrongFeedback } = useFeedbackAnimation(sequenceRefs)
+  const { feedback, playFeedback } = useFeedbackAnimation(sequenceRefs)
 
   const difficulty = computed(() => difficultyLabel(route.params.difficulty))
   const phase = computed(() => phaseLabel(route.params.phase))
@@ -77,13 +77,13 @@ export function useGameView(mode, { onTryAgain, onBeforeAnswer, onSelect, onMoun
     const result = sequenceStore.answerObjectSequence(index, mode)
     if (result === 'correct' || result === 'complete') {
       audioStore.playFeedback('correct')
-      if (sequenceRefs.value[index]) playCorrectFeedback(index)
+      playFeedback(index, 'correct')
       if (result === 'complete') {
         setTimeout(() => tryAgain(), 1500)
       }
     } else if (result === 'wrong') {
       audioStore.playFeedback('error')
-      playWrongFeedback(index)
+      playFeedback(index, 'error')
     }
   }
 
@@ -111,6 +111,7 @@ export function useGameView(mode, { onTryAgain, onBeforeAnswer, onSelect, onMoun
   return {
     pageRef,
     sequenceRefs,
+    feedback,
     difficulty,
     phase,
     timeStamp,

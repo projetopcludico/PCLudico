@@ -1,8 +1,44 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Sour+Gummy:wght@100..900&display=swap');
 @import 'tailwindcss';
+@import './contrast.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant contrast (&:is([data-contrast='high'] *));
+
+@theme inline {
+  --color-canvas: var(--contrast-canvas);
+  --color-surface: var(--contrast-surface);
+  --color-ink: var(--contrast-ink);
+  --color-muted: var(--contrast-muted);
+  --color-edge: var(--contrast-edge);
+  --color-accent: var(--contrast-accent);
+  --color-on-accent: var(--contrast-canvas);
+  --text-xs: calc(0.75rem * var(--font-scale, 1));
+  --text-sm: calc(0.875rem * var(--font-scale, 1));
+  --text-base: calc(1rem * var(--font-scale, 1));
+  --text-lg: calc(1.125rem * var(--font-scale, 1));
+  --text-xl: calc(1.25rem * var(--font-scale, 1));
+  --text-2xl: calc(1.5rem * var(--font-scale, 1));
+  --text-3xl: calc(1.875rem * var(--font-scale, 1));
+  --text-4xl: calc(2.25rem * var(--font-scale, 1));
+  --text-6xl: calc(3.75rem * var(--font-scale, 1));
+}
+
+@layer base {
+  body {
+    font-size: calc(1rem * var(--font-scale, 1));
+  }
+
+  html[data-enlarged-text] body {
+    overflow-wrap: anywhere;
+  }
+
+  .mdi,
+  .decorative-symbols {
+    --font-scale: 1;
+  }
+}
 
 @layer utilities {
   .icon-control {
@@ -90,7 +126,6 @@
 }
 
 html {
-  transition: font-size 0.2s ease;
   font-family: 'Inter', sans-serif;
 }
 

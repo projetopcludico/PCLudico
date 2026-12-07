@@ -34,7 +34,9 @@ export const useAudioStore = defineStore('audioStore', () => {
     bgm.value.src = src
     bgm.value.loop = true
     bgm.value.volume = bgmVolume.value
-    bgm.value.play()
+    bgm.value.play().catch((error) => {
+      if (error.name !== 'NotAllowedError') throw error
+    })
   }
 
   const stopBackground = () => {
@@ -101,6 +103,6 @@ export const useAudioStore = defineStore('audioStore', () => {
     muted,
     currentIndex,
     bgmVolume,
-    sequenceIsPlaying
+    sequenceIsPlaying,
   }
 })

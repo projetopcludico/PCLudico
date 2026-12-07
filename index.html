@@ -4,6 +4,32 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      {
+        const root = document.documentElement
+        let theme, contrast
+        try {
+          theme = localStorage.getItem('theme')
+          contrast = localStorage.getItem('pcludico-high-contrast')
+        } catch {
+          // A interface também funciona quando o navegador bloqueia o armazenamento.
+        }
+        const isDark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        root.classList.toggle('dark', isDark)
+        if (contrast === 'true' || contrast === 'false') {
+          root.dataset.contrast = contrast === 'true' ? 'high' : 'standard'
+        }
+      }
+    </script>
+    <style>
+      html[data-contrast='high'] {
+        background: #080808;
+        color: #fff;
+        color-scheme: dark;
+      }
+    </style>
     <title>Mosaico: Aventura dos Padrões</title>
   </head>
   <body>

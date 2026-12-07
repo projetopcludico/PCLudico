@@ -140,18 +140,21 @@ const gameConfig = computed(() => [
 
 const cards = [
   {
+    mode: 'forms',
     title: 'Ajude a desvendar mistérios antigos!',
     image: '/imgs/cards/piramide.svg',
     description:
       'Preste atenção na sequência e desvende enigmas escondidos nas pirâmides do Egito.',
   },
   {
+    mode: 'numbers',
     title: 'Decodifique e descubra a mensagem!',
     image: '/imgs/cards/maquina.svg',
     description:
       'Ajude cientististas a descobrir a transmissão que uma civilização avançada deixou.',
   },
   {
+    mode: 'sounds',
     title: 'Ajude a compor a música da banda',
     image: '/imgs/cards/musica.svg',
     description:
@@ -179,7 +182,7 @@ async function goToGame() {
         <video
           controls
           src="/videos/tutorial.mp4"
-          class="relative z-10 aspect-video w-full max-w-4xl rounded-2xl bg-slate-900 object-contain sm:rounded-4xl"
+          class="relative z-10 aspect-video w-full max-w-4xl rounded-2xl bg-slate-900 contrast:bg-surface contrast:ring-1 contrast:ring-edge object-contain sm:rounded-4xl"
         >
           <span class="mdi mdi-play text-6xl"></span>
         </video>
@@ -187,42 +190,50 @@ async function goToGame() {
       <div class="grid w-full items-start gap-6 lg:grid-cols-5 xl:gap-10">
         <div class="flex min-w-0 flex-col gap-3 lg:col-span-2">
           <h1
-            class="font-sour-gummy text-3xl font-bold uppercase text-gray-500 sm:text-4xl dark:text-white"
+            class="font-sour-gummy text-3xl font-bold uppercase text-gray-500 sm:text-4xl dark:text-white contrast:text-ink"
           >
             configure sua aventura!
           </h1>
           <InstructionCard step="1" color="purple">
             <template #text>
-              <p class="text-gray-500 dark:text-white font-semibold">
-                Escolha o <span class="text-purple-800 dark:text-purple">modo</span> que você quer
-                jogar:
-                <span class="text-purple-800 dark:text-purple">fase ou campanha.</span>
+              <p class="text-gray-500 dark:text-white contrast:text-muted font-semibold">
+                Escolha o
+                <span class="text-purple-800 dark:text-purple contrast:text-accent">modo</span> que
+                você quer jogar:
+                <span class="text-purple-800 dark:text-purple contrast:text-accent"
+                  >fase ou campanha.</span
+                >
               </p>
             </template>
           </InstructionCard>
           <InstructionCard step="2" color="red">
             <template #text>
-              <p class="text-gray-500 dark:text-white font-semibold">
+              <p class="text-gray-500 dark:text-white contrast:text-muted font-semibold">
                 Selecione o nível do jogo:
-                <span class="text-red-800 dark:text-red">fácil, médio ou difícil.</span>
+                <span class="text-red-800 dark:text-red contrast:text-accent"
+                  >fácil, médio ou difícil.</span
+                >
               </p>
             </template>
           </InstructionCard>
           <InstructionCard step="3" color="orange">
             <template #text>
-              <p class="text-gray-500 dark:text-white font-semibold">
+              <p class="text-gray-500 dark:text-white contrast:text-muted font-semibold">
                 Por último, escolha o tipo de jogo:
-                <span class="text-amber-900 dark:text-orange">formas, números ou sons.</span>
+                <span class="text-amber-900 dark:text-orange contrast:text-accent"
+                  >formas, números ou sons.</span
+                >
               </p>
             </template>
           </InstructionCard>
         </div>
         <div
-          class="flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-blue p-3 sm:p-5 lg:col-span-3"
+          data-tone="blue"
+          class="flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-blue contrast:border-edge contrast:bg-surface p-3 sm:p-5 lg:col-span-3"
         >
           <ul class="grid gap-3 sm:grid-cols-3 sm:gap-4">
             <li
-              class="grid min-w-0 auto-cols-fr auto-rows-fr grid-flow-col gap-1.5 border-b border-slate-200 pb-3 last:border-b-0 last:pb-0 sm:grid-flow-row sm:content-start sm:gap-3 sm:border-b-0 sm:pb-0 dark:border-slate-700"
+              class="grid min-w-0 auto-cols-fr auto-rows-fr grid-flow-col gap-1.5 border-b border-slate-200 pb-3 last:border-b-0 last:pb-0 sm:grid-flow-row sm:content-start sm:gap-3 sm:border-b-0 sm:pb-0 dark:border-slate-700 contrast:border-edge"
               v-for="(config, index) in gameConfig"
               :key="index"
             >
@@ -245,10 +256,10 @@ async function goToGame() {
       </div>
     </div>
     <div
-      class="relative mx-auto mt-8 flex max-w-[86rem] flex-col items-center gap-6 border-t-2 border-gray-200 px-3 py-8 sm:px-6 sm:py-12 dark:border-slate-700"
+      class="relative mx-auto mt-8 flex max-w-[86rem] flex-col items-center gap-6 border-t-2 border-gray-200 px-3 py-8 sm:px-6 sm:py-12 dark:border-slate-700 contrast:border-edge"
     >
       <h2
-        class="text-center font-sour-gummy text-3xl font-bold uppercase text-gray-500 sm:text-4xl dark:text-white"
+        class="text-center font-sour-gummy text-3xl font-bold uppercase text-gray-500 sm:text-4xl dark:text-white contrast:text-ink"
       >
         descubra novas histórias
       </h2>
@@ -256,6 +267,7 @@ async function goToGame() {
         <AdventureCard
           v-for="(card, index) in cards"
           :key="index"
+          :data-mode="card.mode"
           :title="card.title"
           :image="card.image"
           :description="card.description"
@@ -263,7 +275,7 @@ async function goToGame() {
       </div>
     </div>
     <div
-      class="relative isolate mx-auto flex max-w-[86rem] flex-col items-center gap-4 overflow-x-clip border-t-2 border-gray-200 px-3 py-8 sm:px-6 sm:py-12 dark:border-slate-700"
+      class="relative isolate mx-auto flex max-w-[86rem] flex-col items-center gap-4 overflow-x-clip border-t-2 border-gray-200 px-3 py-8 sm:px-6 sm:py-12 dark:border-slate-700 contrast:border-edge"
     >
       <SymbolsBackground :templates="templates" :with-numbers="false" />
       <div class="relative z-10 flex flex-col items-center gap-4">

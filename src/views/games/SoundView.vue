@@ -1,11 +1,39 @@
 <script setup>
 import GameBoard from '@/components/game/GameBoard.vue'
 import { useGameView } from '@/composables/useGameView'
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+const soundTarget = ref(null)
+const playback = ref('')
+
+function prepareSound(target) {
+  soundTarget.value = target
+  playback.value = 'loading'
+}
+
+function markPlaying() {
+  playback.value = 'playing'
+}
+
+function markLoading() {
+  playback.value = 'loading'
+}
+
+function markStopped() {
+  playback.value = ''
+}
+
+const playbackEvents = {
+  playing: markPlaying,
+  waiting: markLoading,
+  ended: markStopped,
+  error: markStopped,
+}
 
 const {
   pageRef,
   sequenceRefs,
+  feedback,
   difficulty,
   timeStamp,
   phase,
@@ -29,15 +57,43 @@ const {
     if (start) timeStamp.start(true, params.timeLimit[phase], goToFeedBack)
   },
   onBeforeAnswer(index, soundObj) {
-    if (soundObj?.path) audioStore.playAudio(soundObj.path)
+    if (soundObj?.path) {
+      prepareSound({ index })
+      audioStore.playAudio(soundObj.path)
+    }
   },
   onSelect(choice) {
+    prepareSound({ choice: choice.id })
     audioStore.playAudio(choice.path)
     sequenceStore.selectChoice(choice)
   },
 })
 
 const isPlaying = computed(() => audioStore.sequenceIsPlaying)
+const playingIndex = computed(() => {
+  if (playback.value !== 'playing') return -1
+  return (
+    soundTarget.value?.index ??
+    (isPlaying.value && !soundTarget.value ? audioStore.currentIndex : -1)
+  )
+})
+
+function repeatSounds() {
+  prepareSound(null)
+  audioStore.playSequence(sequenceStore.sequence)
+}
+
+onMounted(() => {
+  for (const [event, handler] of Object.entries(playbackEvents)) {
+    audioStore.sound.addEventListener(event, handler)
+  }
+})
+
+onUnmounted(() => {
+  for (const [event, handler] of Object.entries(playbackEvents)) {
+    audioStore.sound.removeEventListener(event, handler)
+  }
+})
 </script>
 
 <template>
@@ -54,8 +110,11 @@ const isPlaying = computed(() => audioStore.sequenceIsPlaying)
     :hits="applicationStore.getResponses('sounds')"
     :required-hits="applicationStore.requiredResponses.sounds"
     :playing="isPlaying"
-    :playing-index="isPlaying ? audioStore.currentIndex : -1"
-    @repeat="audioStore.playSequence(sequenceStore.sequence)"
+    :playing-index="playingIndex"
+    :playing-choice="playback === 'playing' ? soundTarget?.choice : undefined"
+    :loading-sound="playback === 'loading'"
+    @repeat="repeatSounds"
+    :feedback="feedback"
     @register-tile="(index, element) => (sequenceRefs[index] = element)"
     @select="handleSelect"
     @answer="onAnswer"

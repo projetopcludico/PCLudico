@@ -138,18 +138,22 @@ const templateList = computed(() => templates[mode.value] || templates.forms)
 <template>
   <section
     ref="pageRef"
-    class="relative isolate flex min-h-dvh w-full flex-col items-center justify-center gap-4 px-3 py-8 text-center sm:gap-5 sm:px-6 sm:py-12 dark:bg-slate-900"
-    :style="{ color: fontColor }"
+    class="result-scene relative isolate flex min-h-dvh w-full flex-col items-center justify-center gap-4 px-3 py-8 text-center sm:gap-5 sm:px-6 sm:py-12 dark:bg-slate-900"
+    :data-mode="mode"
+    :style="{ '--result-color': fontColor }"
   >
     <SymbolsBackground :templates="templateList" :with-numbers="false" />
     <div
-      :class="['pointer-events-none absolute inset-0 -z-10 dark:opacity-25', backgrounds[mode]]"
+      :class="[
+        'pointer-events-none absolute inset-0 -z-10 dark:opacity-25 contrast:hidden',
+        backgrounds[mode],
+      ]"
       aria-hidden="true"
     ></div>
 
     <h1
       ref="titleRef"
-      class="z-10 font-sour-gummy text-[clamp(1.75rem,6vw,3rem)] leading-tight font-bold dark:text-white"
+      class="z-10 font-sour-gummy text-[calc(clamp(1.75rem,6vw,3rem)*var(--font-scale,1))] leading-tight font-bold dark:text-white contrast:text-accent"
     >
       Você desbloqueou!
     </h1>
@@ -162,15 +166,21 @@ const templateList = computed(() => templates[mode.value] || templates.forms)
       />
     </div>
 
-    <p ref="subtitleRef" class="z-10 text-lg font-bold italic sm:text-2xl dark:text-white">
+    <p
+      ref="subtitleRef"
+      class="result-caption z-10 text-lg font-bold italic sm:text-2xl dark:text-white"
+    >
       {{ storyTitle }}
     </p>
-    <p ref="statusRef" class="z-10 max-w-md font-bold italic dark:text-white">
+    <p ref="statusRef" class="result-caption z-10 max-w-md font-bold italic dark:text-white">
       Dificuldade {{ difficultyLabel(difficulty) }} - {{ modeLabel(mode) }} - Concluído ·
       Quebra-cabeça {{ achievementStore.totalUnlockeds }}/9
     </p>
 
-    <div ref="actionsRef" class="z-10 flex w-full flex-col items-center gap-3 dark:text-white">
+    <div
+      ref="actionsRef"
+      class="result-caption z-10 flex w-full flex-col items-center gap-3 dark:text-white"
+    >
       <p>Continue jogando:</p>
       <ul class="grid w-full max-w-xs gap-2 sm:max-w-sm sm:grid-cols-2">
         <li>

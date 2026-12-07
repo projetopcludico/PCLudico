@@ -113,7 +113,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+  <div
+    class="decorative-symbols pointer-events-none absolute inset-0 z-0 overflow-hidden contrast:opacity-15"
+    aria-hidden="true"
+  >
     <div
       v-for="(symbol, index) in symbols"
       :key="index"

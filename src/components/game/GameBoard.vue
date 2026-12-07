@@ -22,6 +22,9 @@ const props = defineProps({
   requiredHits: { type: Number, required: true },
   playing: { type: Boolean, default: false },
   playingIndex: { type: Number, default: -1 },
+  playingChoice: { type: Number, default: undefined },
+  loadingSound: { type: Boolean, default: false },
+  feedback: { type: Object, default: null },
 })
 
 const emit = defineEmits(['answer', 'select', 'repeat', 'registerTile'])
@@ -91,6 +94,8 @@ function sequenceLabel(item, index) {
               :data-gap="object.name === 'discover' ? '' : undefined"
               :tabindex="mode !== 'sounds' && object.name !== 'discover' ? -1 : undefined"
               :playing="playingIndex === index"
+              :animate-playing="playing"
+              :feedback="feedback?.index === index ? feedback.status : undefined"
               :class="
                 selectedId !== undefined &&
                 object.name === 'discover' &&
@@ -100,13 +105,14 @@ function sequenceLabel(item, index) {
             />
           </div>
           <div
-            class="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-white/25 pt-4 sm:mt-5"
+            class="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-white/25 pt-4 sm:mt-5 contrast:border-edge"
           >
             <section class="min-w-0 flex-1 basis-48">
               <h2 class="mb-2 font-sour-gummy text-xl font-semibold sm:text-2xl">Alternativas</h2>
               <div class="flex flex-wrap gap-1.5 sm:gap-2">
                 <GameButton
                   v-for="(choice, index) in choices"
+                  data-tile="alternative"
                   :key="choice.id"
                   v-bind="tileAppearance(choice, true)"
                   :aria-label="
@@ -116,7 +122,10 @@ function sequenceLabel(item, index) {
                   "
                   :aria-pressed="selectedId === choice.id"
                   :selected="selectedId === choice.id"
+                  :playing="playingChoice === choice.id"
+                  :animate-playing="false"
                   class="w-[clamp(46px,10vw,5.5rem)]"
+                  :class="{ 'number-choice': mode === 'numbers' }"
                   @select="selectChoice(choice, $event)"
                 />
               </div>
@@ -124,7 +133,7 @@ function sequenceLabel(item, index) {
             <section class="shrink-0">
               <h2 class="mb-2 font-sour-gummy text-xl font-semibold sm:text-2xl">Acertos</h2>
               <p
-                class="rounded-xl bg-black/30 px-3 py-2 text-center font-sour-gummy text-xl font-semibold tabular-nums"
+                class="rounded-xl bg-black/30 px-3 py-2 text-center font-sour-gummy text-xl font-semibold tabular-nums contrast:bg-canvas contrast:ring-1 contrast:ring-edge"
                 role="status"
               >
                 {{ hits }} / {{ requiredHits }}
@@ -133,11 +142,35 @@ function sequenceLabel(item, index) {
             <div v-if="mode === 'sounds'" class="basis-full min-[84rem]:basis-auto">
               <AppButton
                 :disabled="playing"
+                :aria-busy="playing"
+                :icon="playing ? 'mdi mdi-volume-high' : undefined"
                 :text="playing ? 'Repetindo sons...' : 'Repetir sons'"
                 @click="emit('repeat')"
               />
+              <span v-if="loadingSound" class="mt-2 hidden text-sm contrast:block">
+                <span class="mdi mdi-timer-sand" aria-hidden="true"></span>
+                Carregando som
+              </span>
             </div>
           </div>
+          <p class="sr-only" role="status">
+            {{
+              feedback
+                ? (feedback.status === 'correct' ? 'Resposta correta' : 'Resposta incorreta') +
+                  ' na posição ' +
+                  (feedback.index + 1)
+                : ''
+            }}
+          </p>
+          <p v-if="mode === 'sounds'" class="sr-only" role="status">
+            {{
+              loadingSound
+                ? 'Carregando som'
+                : playingChoice !== undefined || playingIndex !== -1
+                  ? 'Reproduzindo som'
+                  : ''
+            }}
+          </p>
         </section>
         <GameDescription :mode="mode" :difficulty="difficulty" :phase="phase" :text="description" />
       </div>
@@ -194,6 +227,21 @@ function sequenceLabel(item, index) {
 
 .sequence-grid--numbers {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:global(html[data-enlarged-text] .sequence-grid--numbers) {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(16%, calc(4.5rem * var(--font-scale)))), 1fr)
+  );
+}
+
+:global(html[data-enlarged-text] .sequence-grid--numbers .game-tile) {
+  min-height: max(3.25rem, calc(1.82rem * var(--font-scale)));
+}
+
+.number-choice {
+  width: min(100%, calc(clamp(46px, 10vw, 5.5rem) * var(--font-scale, 1)));
 }
 
 @media (min-width: 40rem) {

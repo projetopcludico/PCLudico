@@ -6,7 +6,7 @@
 > validado contra a documentação oficial das tecnologias (Vue 3, Vue Router 5, Tailwind CSS v4,
 > GSAP 3, pinia-plugin-persistedstate v4).
 >
-> **Última verificação:** 2026-11-23, na branch `dev` (responsividade e apresentação).
+> **Última verificação:** 2026-12-07 (configurações globais de acessibilidade).
 >
 > **Leia primeiro:** §14 — *Diretrizes obrigatórias para agentes de IA* (vinculativas).
 
@@ -98,11 +98,11 @@ PCLudico/
     │   ├── HomeView.vue         # Configuração da aventura + tutorial + quebra-cabeça
     │   ├── IntroductionView.vue # História narrativa por modalidade
     │   └── games/               # FormView, NumberView, SoundView, FeedBackView, UnlockView
-    ├── stores/                  # 6 stores Pinia (ver §7)
-    ├── composables/             # 5 composables (ver §7)
+    ├── stores/                  # Stores Pinia (ver §7)
+    ├── composables/             # Composables compartilhados
     ├── utils/                   # sort, shuffle, operation, verifyResponse + labels
     └── components/
-        ├── layouts/             # AppHeader, AppFooter, GameHeader, FontSizeMenu
+        ├── layouts/             # AppHeader, AppFooter, GameHeader, AccessibilityMenu
         ├── game/                # GameBoard compartilhado pelas três modalidades
         ├── buttons/             # AppButton, GameButton, SelectButton
         ├── cards/               # GameDescription, AdventureCard, InstructionCard, PuzzleBoard
@@ -127,6 +127,7 @@ centralizadas na store de aplicação.
 | `achievements.js` | Desbloqueio das 9 peças (`unlockAchievement`, `isUnlocked`, `totalUnlockeds`), a partir de `data/achievements.json` | Manual (localStorage) |
 | `sounds.js` (`useAudioStore`) | Áudio: SFX (`playAudio`), BGM por tema (`playBackground` — só `forms` e `numbers` têm BGM), feedback acerto/erro (`playFeedback`), repetição encadeada de sequência (`playSequence`), mudo de BGM (`toggleBgmVolume`) | Nenhuma |
 | `timeStamp.js` (`useTimeStamp`) | Cronômetro regressivo com `setInterval` de 200 ms recalculado por `Date.now()`; `formattedTime` (HH:MM:SS); dispara callback ao zerar | Nenhuma |
+| `appearance.js` | Preferências globais de tema, alto contraste e tamanho do texto | Manual (localStorage) |
 
 ### Composables (`src/composables/`)
 
@@ -136,7 +137,6 @@ centralizadas na store de aplicação.
 | `useTransitionOverlay.js` | Overlay preto fullscreen global (módulo singleton) com `fadeIn`/`fadeOut` GSAP; registrado por `App.vue` via função ref |
 | `usePageTransition.js` | Envelope sobre o overlay que **respeita `prefers-reduced-motion`** (`exit`/`enter`) |
 | `useFeedbackAnimation.js` | Animações de acerto (brilho verde + scale) e erro (brilho vermelho) sobre os botões da sequência |
-| `useFontSize.js` | Controle de tamanho de fonte global (14–22 px, padrão 16), aplicado em `html` e persistido manualmente em `localStorage` (`fontSize`) |
 
 ### Utils (`src/utils/`)
 
@@ -158,9 +158,10 @@ centralizadas na store de aplicação.
   As views continuam fornecendo sequência, ações e configurações de cada modalidade.
 - `decorators/SymbolsBackground.vue` — 18 símbolos em telas compactas e 50 nas demais na montagem.
   Os símbolos ficam estáticos com movimento reduzido (ver §12, O-05).
-- `layouts/GameHeader.vue` — início, cronômetro, mudo e menu de tamanho do texto.
-- `layouts/AppHeader.vue` — logo, menu de tamanho do texto e alternância de tema claro/escuro (`localStorage` `theme`).
-- `layouts/FontSizeMenu.vue` — menu nativo com A−/A+ para os dois cabeçalhos.
+- `layouts/GameHeader.vue` — início, cronômetro, mudo e configurações de acessibilidade.
+- `layouts/AppHeader.vue` — logo, configurações de acessibilidade e alternância de tema claro/escuro.
+- `layouts/AccessibilityMenu.vue` — engrenagem e menu compartilhados pelos dois cabeçalhos, com
+  tamanho do texto, restauração do padrão e o switch Alto contraste.
 
 ---
 
@@ -296,11 +297,36 @@ HomeView ──(exit fade)──▶ /introduction/:gameType ──(clique em qua
      (`pcludico-campaign-progress` no `.env`), com try/catch no `JSON.parse`.
   3. `achievements`: `localStorage` manual com chave `VITE_ACHIEVEMENTS_STORAGE_KEY`
      (`pcludico-achievements`), **sem try/catch** (§11, P-08).
-  4. Ad-hoc: `fontSize` (`useFontSize`) e `theme` (`AppHeader`).
+  4. Preferências locais em `appearance`: `theme`, `pcludico-high-contrast` e `pcludico-font-scale`.
 - ⚠ `.env` está no `.gitignore`. Sem ele, ambas as chaves viram `undefined` e **as duas stores
   caem na mesma chave `"undefined"`**, sobrescrevendo-se mutuamente (§11, P-07).
 - Dados de progresso **não têm versionamento de schema** — mudar o formato dos dados salvos
   quebrará progressos antigos dos alunos.
+
+### Aparência e acessibilidade
+
+- `index.html` lê tema e contraste antes da primeira pintura. A setup store `appearance` assume
+  esse estado e aplica a escala textual antes da montagem do Vue. Ela sincroniza alterações
+  com o elemento `html` e o armazenamento.
+- A classe `dark` mantém a preferência claro/escuro na chave legada `theme`. A chave
+  `pcludico-high-contrast` aceita `true` ou `false` e controla `data-contrast` separadamente.
+  Preferência ausente ou inválida deixa o switch desligado.
+- `fontScale` oferece 100%, 125%, 150%, 175% e 200%. A chave `pcludico-font-scale` grava o
+  valor escolhido. Na ausência dela, a antiga preferência `fontSize` é arredondada para 100%
+  ou 125%. `--font-scale` alimenta os tokens de texto preservando as dimensões em `rem`.
+  Ícones decorativos ficam fora da escala. Mantenha texto quebrável e alturas flexíveis.
+- `src/assets/contrast.css` concentra os tokens e estilos compartilhados. `main.css` expõe os
+  tokens pelo `@theme inline` e pela variante `contrast:`. Use `data-mode` no contêiner da
+  modalidade para fornecer destaque e superfície temática. Use `data-tone` quando um controle
+  ou cartão já tiver uma cor própria no tema original.
+- No tabuleiro, o preenchimento claro original de cada peça dá cor ao símbolo ou número. As
+  bordas e superfícies escuras derivam das mesmas cores. A marca `data-tile="alternative"`
+  diferencia o tratamento das alternativas sem depender da resposta correta. Foco, acerto
+  e erro têm tratamento próprio.
+- Use superfície opaca sob texto sobre ilustrações. Valide na tela as metas de 7:1 para texto
+  comum, 4,5:1 para texto grande e 3:1 para componentes, estados e foco. Use contorno, ícone ou
+  texto para complementar a cor. Preserve o foco do teclado, as cores forçadas do sistema e
+  a preferência de movimento reduzido.
 
 ---
 
@@ -393,7 +419,7 @@ npm run format    # prettier --write --experimental-cli src/
 | - | ---------- | ------------ | ------------------- | ---------------- |
 | **O-01** | 🟠 Parcial | As três modalidades compartilham `GameBoard`. Restam as configurações de fundo duplicadas nos resultados e os cálculos de `disabled` repetidos na Home. | `src/components/game/GameBoard.vue`, `src/views/games/FeedBackView.vue`, `src/views/games/UnlockView.vue`, `src/views/HomeView.vue` | Centraliza mudanças comuns |
 | **O-02** | 🟠 Alta | Adicionar testes (Vitest + @vue/test-utils + @pinia/testing): a lógica central é pura e ideal para testes (`sequence.js`, `operation.js`, `verifyResponse.js`, gating de `campaignProgress`) | `package.json` (novo script `test`) + novos `*.test.js` | Regressões sob controle; habilita refatorações seguras |
-| **O-03** | 🟡 Média | Unificar persistência no plugin Pinia (hoje: 4 mecanismos) e versionar o schema dos dados salvos com migração | `campaignProgress.js` (36-38); `achievements.js` (16-18); `useFontSize.js` (27); `AppHeader.vue` (12) | Consistência; migrações futuras seguras |
+| **O-03** | 🟡 Média | Unificar persistência no plugin Pinia e versionar o schema dos dados salvos com migração | `campaignProgress.js`, `achievements.js`, `appearance.js` | Consistência; migrações futuras seguras |
 | **O-04** | 🟡 Média | Hostear fontes (ex.: Fontsource) em vez de `@import` do Google Fonts — rede externa render-blocking; escolas com proxy/offline perdem a tipografia | `src/assets/main.css` (1-2) | Confiabilidade offline + LCP |
 | **O-05** | 🟡 Parcial | `SymbolsBackground` reduz a densidade em telas compactas e mantém símbolos estáticos com movimento reduzido. Pausar timelines fora da viewport ou aba segue como oportunidade. | `src/components/decorators/SymbolsBackground.vue` | Menos trabalho de renderização |
 | **O-06** | 🟡 Média | Subir ESLint de `flat/essential` para `flat/recommended` e considerar plugin de a11y (`eslint-plugin-vuejs-accessibility`) | `src/../eslint.config.js` (25) | Captura itens do P-11 em CI |
@@ -427,7 +453,7 @@ npm run format    # prettier --write --experimental-cli src/
    como recomenda a doc). Dark mode por classe exige o `@custom-variant` já presente — não
    remova.
 8. **Dark mode:** componentes precisam das variantes `dark:*` explicitamente (não herdam).
-   O tema é alternado adicionando/removendo a classe `dark` em `<html>` (`AppHeader`).
+   A store `appearance` alterna a classe `dark` em `<html>` e mantém o alto contraste independente.
 9. **Persistência:** ao mudar o shape de `campaignProgress` ou `achievements`, version os dados
    salvos (hoje não há versionamento) — alunos reais têm progresso acumulado no `localStorage`.
 10. **`.env`:** não assuma que as chaves de storage existem em novos ambientes (P-07). Valide

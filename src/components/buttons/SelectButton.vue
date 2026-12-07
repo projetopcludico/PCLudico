@@ -27,6 +27,8 @@ const props = defineProps({
 <template>
   <button
     type="button"
+    class="selection-control"
+    :data-tone="props.color"
     :class="[
       'flex min-h-[44px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border-2 px-1 py-2 text-center text-sm font-semibold wrap-anywhere transition-all duration-200 lg:text-base',
       props.disabled
@@ -62,6 +64,6 @@ const props = defineProps({
       :class="['text-2xl leading-none', props.icon]"
       aria-hidden="true"
     ></span>
-    <span>{{ props.text }}</span>
+    <span class="selection-label">{{ props.text }}</span>
   </button>
 </template>

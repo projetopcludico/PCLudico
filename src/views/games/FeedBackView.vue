@@ -111,33 +111,54 @@ const templates = {
     { value: 'mdi mdi-music-note', type: 'icon', color: '#FF9E97' },
   ],
 }
+
+const hasResult = computed(() => Object.hasOwn(templates, mode.value))
 </script>
 
 <template>
   <div
-    class="relative isolate flex min-h-dvh w-full flex-col items-center justify-center gap-4 px-3 py-8 text-center sm:gap-5 sm:px-6 sm:py-12 dark:bg-slate-900"
+    class="result-scene relative isolate flex min-h-dvh w-full flex-col items-center justify-center gap-4 px-3 py-8 text-center sm:gap-5 sm:px-6 sm:py-12 dark:bg-slate-900"
+    :data-mode="mode"
     :style="{
-      color: fontColor,
+      '--result-color': fontColor,
     }"
   >
-    <SymbolsBackground :templates="templates[mode]" :with-numbers="false" />
+    <SymbolsBackground v-if="hasResult" :templates="templates[mode]" :with-numbers="false" />
     <div
-      :class="['pointer-events-none absolute inset-0 -z-10 dark:opacity-25', backgrounds[mode]]"
+      :class="[
+        'pointer-events-none absolute inset-0 -z-10 dark:opacity-25 contrast:hidden',
+        backgrounds[mode],
+      ]"
       aria-hidden="true"
     ></div>
     <h1
-      class="z-10 font-sour-gummy text-[clamp(1.75rem,6vw,3rem)] leading-tight font-bold dark:text-white"
+      class="z-10 font-sour-gummy text-[calc(clamp(1.75rem,6vw,3rem)*var(--font-scale,1))] leading-tight font-bold dark:text-white contrast:text-accent"
     >
-      {{ title }}
+      {{ hasResult ? title : 'Nenhuma partida concluída' }}
     </h1>
-    <img :src="image" class="z-10 max-h-[42dvh] w-full max-w-lg object-contain" alt="" />
-    <p class="z-10 text-lg font-bold italic sm:text-2xl dark:text-white">{{ subtitle }}</p>
-    <p v-if="hits >= required" class="z-10 font-bold italic dark:text-white">
+    <img
+      v-if="hasResult"
+      :src="image"
+      class="z-10 max-h-[42dvh] w-full max-w-lg object-contain"
+      alt=""
+    />
+    <p
+      v-if="hasResult"
+      class="result-caption z-10 text-lg font-bold italic sm:text-2xl dark:text-white"
+    >
+      {{ subtitle }}
+    </p>
+    <p
+      v-if="hasResult && hits >= required"
+      class="result-caption z-10 font-bold italic dark:text-white"
+    >
       {{ difficultyLabel(difficulty) }} | Fase {{ phaseLabel(phase) }} - Concluído
     </p>
-    <div class="z-10 flex w-full flex-col items-center gap-3 dark:text-white">
+    <div
+      class="result-caption z-10 flex w-fit max-w-full flex-col items-center gap-3 px-3 py-2 dark:text-white"
+    >
       <p>Continue jogando:</p>
-      <ul class="grid w-full max-w-xs gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center">
+      <ul class="grid w-full max-w-full gap-2 sm:flex sm:flex-wrap sm:justify-center">
         <li>
           <AppButton
             text="Voltar"
@@ -145,14 +166,14 @@ const templates = {
             @click="router.push('/')"
           />
         </li>
-        <li>
+        <li v-if="hasResult">
           <AppButton
             text="Tentar novamente"
             :mode="mode == 'forms' ? 'orange' : mode == 'numbers' ? 'blue' : 'red'"
             @click="repeatLevel"
           />
         </li>
-        <li v-if="hits >= required">
+        <li v-if="hasResult && hits >= required">
           <AppButton
             text="Avançar"
             :mode="mode == 'forms' ? 'orange' : mode == 'numbers' ? 'blue' : 'red'"

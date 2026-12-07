@@ -19,10 +19,10 @@ defineProps({
 
 <template>
   <div
-    class="group p-0.5 rounded-4xl bg-linear-to-b from-blue via-red to-orange transition-all duration-200 hover:-translate-y-2"
+    class="group p-0.5 rounded-4xl bg-linear-to-b from-blue via-red to-orange transition-all duration-200 hover:-translate-y-2 contrast:bg-accent contrast:bg-none"
   >
     <button
-      class="relative flex h-full w-full min-w-0 cursor-pointer flex-col gap-4 rounded-4xl bg-white p-4 sm:p-6 dark:bg-slate-900"
+      class="relative flex h-full w-full min-w-0 cursor-pointer flex-col gap-4 rounded-4xl bg-white p-4 sm:p-6 dark:bg-slate-900 contrast:bg-surface contrast:text-ink"
       @click="emit('click')"
     >
       <div class="flex w-full justify-center">
@@ -41,7 +41,7 @@ defineProps({
 
         <p
           v-if="description"
-          class="text-base text-left text-gray-500 dark:text-gray-400 leading-relaxed"
+          class="text-base text-left text-gray-500 dark:text-gray-400 leading-relaxed contrast:text-muted"
         >
           {{ description }}
         </p>

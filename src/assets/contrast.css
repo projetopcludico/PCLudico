@@ -1,0 +1,266 @@
+[data-contrast='high'] {
+  --contrast-canvas: #080808;
+  --contrast-surface: #161616;
+  --contrast-ink: #fff;
+  --contrast-muted: #d6d6d6;
+  --contrast-edge: #a99ab4;
+  --contrast-focus: #fff;
+  --contrast-success: #65ff8f;
+  --contrast-error: #ff8080;
+  --contrast-accent: var(--color-purple);
+  --contrast-playing: var(--color-purple);
+  --contrast-on-accent: var(--contrast-canvas);
+
+  background-color: var(--contrast-canvas);
+  color: var(--contrast-ink);
+  color-scheme: dark;
+}
+
+[data-contrast='high'] [data-mode='forms'] {
+  --contrast-accent: var(--color-orange);
+  --contrast-scene: url('/imgs/backgrounds/egypt-background-dark.svg');
+}
+
+[data-contrast='high'] [data-mode='sounds'] {
+  --contrast-accent: var(--color-red);
+  --contrast-scene: url('/imgs/backgrounds/music-background-dark.svg');
+}
+
+[data-contrast='high'] [data-mode='numbers'] {
+  --contrast-accent: var(--color-blue);
+  --contrast-scene: url('/imgs/backgrounds/cyber-background-dark.svg');
+}
+
+[data-contrast='high'] [data-mode] {
+  --contrast-surface: var(
+    --panel-color,
+    color-mix(in srgb, var(--contrast-accent) 11%, var(--contrast-canvas))
+  );
+  --contrast-edge: color-mix(in srgb, var(--contrast-accent) 72%, var(--contrast-surface));
+}
+
+[data-contrast='high'] [data-tone='purple'] {
+  --contrast-accent: var(--color-purple);
+}
+
+[data-contrast='high'] [data-tone='orange'] {
+  --contrast-accent: var(--color-orange);
+}
+
+[data-contrast='high'] [data-tone='red'] {
+  --contrast-accent: var(--color-red);
+}
+
+[data-contrast='high'] [data-tone='blue'] {
+  --contrast-accent: var(--color-blue);
+}
+
+[data-contrast='high'] [data-tone] {
+  --contrast-edge: color-mix(in srgb, var(--contrast-accent) 72%, var(--contrast-surface));
+}
+
+[data-contrast='high'] :focus-visible {
+  outline: 3px solid var(--contrast-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--contrast-canvas);
+}
+
+[data-contrast='high'] :is(.icon-control, .selection-control) {
+  border: 2px solid var(--contrast-edge);
+  background-color: var(--contrast-surface);
+  color: var(--contrast-ink);
+}
+
+[data-contrast='high'] .selection-control {
+  color: var(--contrast-accent);
+}
+
+[data-contrast='high'] :is(.icon-control, .selection-control):enabled:hover,
+[data-contrast='high'] summary.icon-control:hover {
+  background-color: color-mix(in srgb, var(--contrast-accent) 8%, var(--contrast-surface));
+  text-decoration: underline;
+}
+
+[data-contrast='high']
+  :is(.action-control, .selection-control, .game-tile, .icon-control):enabled:active {
+  border-color: currentColor;
+  text-decoration: underline;
+  scale: 0.98;
+}
+
+[data-contrast='high']
+  :is(
+    .action-control,
+    .selection-control[aria-pressed='true'],
+    .icon-control[aria-checked='true']
+  ) {
+  border: 2px solid var(--contrast-accent);
+  background-color: var(--contrast-accent);
+  color: var(--contrast-on-accent);
+  opacity: 1;
+}
+
+[data-contrast='high'] .action-control:enabled:hover {
+  background-color: color-mix(in srgb, var(--contrast-accent) 82%, var(--contrast-ink));
+  opacity: 1;
+}
+
+[data-contrast='high'] :is(.action-control, .selection-control):disabled {
+  border: 2px dashed var(--contrast-edge);
+  background-color: var(--contrast-surface);
+  color: var(--contrast-muted);
+  opacity: 1;
+}
+
+[data-contrast='high'] .selection-control[aria-pressed='true'] .selection-label {
+  text-decoration: underline double;
+  text-underline-offset: 0.18em;
+}
+
+html[data-contrast='high'] :is(.game-scene, .narrative-scene) {
+  background-color: var(--contrast-canvas);
+  background-image:
+    linear-gradient(rgb(8 8 8 / 45%), rgb(8 8 8 / 85%)), var(--contrast-scene, none);
+  background-position: center top;
+  background-size: cover;
+}
+
+html[data-contrast='high'] :is(.game-panel, .narrative-panel) {
+  border: 1px solid var(--contrast-accent);
+  background-color: var(--contrast-surface);
+  color: var(--contrast-ink);
+}
+
+[data-contrast='high'] .game-header {
+  padding: 4px;
+}
+
+html[data-contrast='high'] .game-tile {
+  /* O preenchimento claro do tema original vira a tinta do símbolo ou número. */
+  --tile-color: var(--tile-default-bg);
+  --tile-tint: 11%;
+  --tile-bg: color-mix(in srgb, var(--tile-color) var(--tile-tint), var(--contrast-canvas));
+  --tile-fg: var(--tile-color);
+  --tile-border: color-mix(in srgb, var(--tile-color) 74%, var(--tile-default-border));
+  border-color: var(--tile-border);
+  color: var(--tile-fg);
+}
+
+html[data-contrast='high'] .game-tile[data-tile='alternative'] {
+  --tile-tint: 15%;
+}
+
+html[data-contrast='high'] .game-tile:hover {
+  --tile-tint: 18%;
+}
+
+[data-contrast='high'] .game-tile:hover:not(:focus-visible, [data-feedback]) {
+  box-shadow: inset 0 0 0 1px var(--tile-border);
+}
+
+[data-contrast='high'] .game-tile[data-gap] {
+  --tile-color: var(--contrast-accent);
+  --tile-border: var(--contrast-edge);
+  --tile-fg: var(--contrast-ink);
+  border-style: dashed;
+}
+
+[data-contrast='high'] .game-tile[aria-pressed='true'] {
+  --tile-bg: var(--tile-color);
+  --tile-fg: var(--contrast-on-accent);
+  --tile-border: var(--tile-color);
+}
+
+[data-contrast='high'] .game-tile[aria-pressed='true']:not(:focus-visible) {
+  outline-color: var(--tile-color);
+}
+
+[data-contrast='high'] .game-tile[data-playing]:not(:focus-visible) {
+  outline-color: var(--contrast-playing);
+}
+
+html[data-contrast='high'] .game-tile[data-feedback='correct'] {
+  --feedback-color: var(--contrast-success);
+}
+
+html[data-contrast='high'] .game-tile[data-feedback='error'] {
+  --feedback-color: var(--contrast-error);
+}
+
+[data-contrast='high'] .game-tile[data-feedback] {
+  --tile-border: var(--feedback-color);
+  border: 2px solid var(--feedback-color);
+}
+
+[data-contrast='high'] .game-tile .tile-state {
+  background-color: var(--feedback-color, var(--tile-color));
+}
+
+[data-contrast='high'] .game-tile[data-playing] .mdi-volume-high {
+  background-color: var(--contrast-playing);
+}
+
+[data-contrast='high'] .tile-state {
+  color: var(--contrast-canvas);
+  border: 1px solid var(--contrast-canvas);
+}
+
+[data-contrast='high'] .puzzle-outline {
+  fill: var(--contrast-surface);
+  stroke: var(--contrast-edge);
+  stroke-dasharray: 4 4;
+}
+
+[data-contrast='high'] .puzzle-piece {
+  stroke: var(--contrast-edge);
+  stroke-width: 2px;
+  paint-order: stroke fill;
+}
+
+.result-scene {
+  color: var(--result-color);
+}
+
+[data-contrast='high'] .result-scene {
+  background-color: var(--contrast-canvas);
+  color: var(--contrast-ink);
+}
+
+[data-contrast='high'] .result-caption {
+  border-radius: 0.75rem;
+  background-color: var(--contrast-surface);
+  color: var(--contrast-ink);
+  padding: 0.5rem 0.75rem;
+}
+
+[data-contrast='high'] :is(.action-control, .selection-control, .game-tile, .icon-control) {
+  transition-property: transform, scale;
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-contrast]) :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@media (forced-colors: active) {
+  html :is(button, summary, a):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  html .game-tile .tile-symbol {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+
+  .tile-state {
+    border: 1px solid ButtonText;
+  }
+
+  html .puzzle-outline,
+  html .puzzle-piece {
+    stroke: CanvasText;
+  }
+}

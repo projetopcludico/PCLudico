@@ -5,6 +5,7 @@ import { useGameView } from '@/composables/useGameView'
 const {
   pageRef,
   sequenceRefs,
+  feedback,
   difficulty,
   timeStamp,
   phase,
@@ -53,6 +54,7 @@ const {
     :selected-id="sequenceStore.selectedChoice?.id"
     :hits="applicationStore.getResponses('numbers')"
     :required-hits="applicationStore.requiredResponses.numbers"
+    :feedback="feedback"
     @register-tile="(index, element) => (sequenceRefs[index] = element)"
     @select="handleSelect"
     @answer="onAnswer"

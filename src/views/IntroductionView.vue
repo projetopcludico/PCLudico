@@ -62,15 +62,18 @@ function goToGame() {
 <template>
   <section
     ref="pageRef"
-    class="relative isolate flex min-h-dvh cursor-pointer flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-14"
+    :data-mode="gameType"
+    class="narrative-scene relative isolate flex min-h-dvh cursor-pointer flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-14"
     @click="goToGame"
   >
-    <CloudBackground />
+    <CloudBackground class="contrast:hidden" />
 
-    <div class="relative z-10 max-w-2xl w-full">
+    <div
+      class="narrative-panel relative z-10 max-w-2xl w-full contrast:rounded-2xl contrast:p-4 sm:contrast:p-8"
+    >
       <h1
         ref="titleRef"
-        class="mb-4 text-center text-[clamp(1.75rem,6vw,3.75rem)] leading-tight font-bold tracking-tight text-slate-800 dark:text-white"
+        class="mb-4 text-center text-[calc(clamp(1.75rem,6vw,3.75rem)*var(--font-scale,1))] leading-tight font-bold tracking-tight text-slate-800 dark:text-white contrast:text-accent"
       >
         {{ story?.title }}
       </h1>
@@ -79,7 +82,7 @@ function goToGame() {
         <p
           v-for="(paragraph, i) in story?.paragraphs"
           :key="i"
-          class="text-base md:text-lg text-slate-600 leading-relaxed dark:text-gray-300"
+          class="text-base md:text-lg text-slate-600 leading-relaxed dark:text-gray-300 contrast:text-muted"
         >
           {{ paragraph }}
         </p>
@@ -88,7 +91,7 @@ function goToGame() {
       <div ref="buttonRef" class="mt-6 flex justify-center sm:mt-10">
         <button
           type="button"
-          class="inline-flex min-h-[44px] max-w-full cursor-pointer items-center gap-2 rounded-2xl bg-white/85 px-4 py-3 text-center font-medium text-slate-700 shadow-lg shadow-sky-200/50 transition-colors hover:bg-white sm:rounded-full sm:px-8 dark:shadow-none"
+          class="action-control inline-flex min-h-[44px] max-w-full cursor-pointer items-center gap-2 rounded-2xl bg-white/85 px-4 py-3 text-center font-medium text-slate-700 shadow-lg shadow-sky-200/50 transition-colors hover:bg-white sm:rounded-full sm:px-8 dark:shadow-none contrast:shadow-none"
         >
           Começar jogo
           <span class="mdi mdi-arrow-down" aria-hidden="true"></span>
